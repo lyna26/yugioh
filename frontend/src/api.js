@@ -1,4 +1,4 @@
-const API_URL = "http://localhost:8080";
+const API_URL = import.meta.env.VITE_API_URL ?? "";
 
 function getAuthHeaders() {
     const accessToken = localStorage.getItem("accessToken");
@@ -52,28 +52,28 @@ async function request(path, options = {}) {
 }
 
 export async function getDecks() {
-    return await request("/decks");
+    return await request("/api/decks");
 }
 
 export async function createDeck(data) {
-    return await request("/decks", {
+    return await request("/api/decks", {
         method: "POST",
         body: JSON.stringify(data),
     });
 }
 
 export async function getDeck(id) {
-    return await request(`/decks/${id}`);
+    return await request(`/api/decks/${id}`);
 }
 
 export async function deleteDeck(id) {
-    return await request(`/decks/${id}`, {
+    return await request(`/api/decks/${id}`, {
         method: "DELETE",
     });
 }
 
 export async function renameDeck(id, name) {
-    return await request(`/decks/${id}`, {
+    return await request(`/api/decks/${id}`, {
         method: "PATCH",
         body: JSON.stringify({ name }),
     });
@@ -82,14 +82,14 @@ export async function renameDeck(id, name) {
 export async function addCardToDeck(deckId, cardId, section) {
     const body = section ? { deckId, cardId, section } : { deckId, cardId };
 
-    return await request("/deckbuilder/addCard", {
+    return await request("/api/deckbuilder/addCard", {
         method: "POST",
         body: JSON.stringify(body),
     });
 }
 
 export async function removeCardFromDeck(deckId, cardId) {
-    return await request("/deckbuilder/removeCard", {
+    return await request("/api/deckbuilder/removeCard", {
         method: "POST",
         body: JSON.stringify({ deckId, cardId }),
     });
@@ -97,5 +97,5 @@ export async function removeCardFromDeck(deckId, cardId) {
 
 export async function searchCards(cardName) {
     const params = new URLSearchParams({ cardName });
-    return await request(`/cardSearcher?${params.toString()}`);
+    return await request(`/api/cardSearcher?${params.toString()}`);
 }

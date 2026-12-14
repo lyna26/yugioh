@@ -43,8 +43,24 @@ public class SecurityConfig {
                 .sessionManagement(s -> s.sessionCreationPolicy(IF_REQUIRED))
                 .authorizeHttpRequests(auth -> auth
                         .requestMatchers("/api/auth/**").permitAll()
-                        .requestMatchers("/decks/**").authenticated()
-                        .anyRequest().authenticated()
+                        .requestMatchers("/api/**").authenticated()
+                        .requestMatchers(
+                                "/",
+                                "/index.html",
+                                "/error",
+                                "/favicon.ico",
+                                "/vite.svg",
+                                "/assets/**",
+                                "/images/**",
+                                "/login",
+                                "/register",
+                                "/decks",
+                                "/home",
+                                "/profile",
+                                "/profile/**",
+                                "/deckbuilder/**"
+                        ).permitAll()
+                        .anyRequest().permitAll()
                 )
 
                 .addFilterBefore(

@@ -14,7 +14,7 @@ import java.util.List;
 
 @RequiredArgsConstructor
 @RestController
-@RequestMapping("/cardSearcher")
+@RequestMapping("/api/cardSearcher")
 public class CardSearcherController {
     private final CardRepositoryPort cardRepositoryPort;
     private final CardResponseMapper cardResponseMapper;

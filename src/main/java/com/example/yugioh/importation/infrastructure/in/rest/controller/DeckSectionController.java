@@ -16,7 +16,7 @@ import org.springframework.web.bind.annotation.RequestMapping;
 import org.springframework.web.bind.annotation.RestController;
 
 @RestController
-@RequestMapping("/deckbuilder")
+@RequestMapping("/api/deckbuilder")
 @RequiredArgsConstructor
 public class DeckSectionController {
     private final CardSectionBuilderUseCase cardSectionBuilderUseCase;

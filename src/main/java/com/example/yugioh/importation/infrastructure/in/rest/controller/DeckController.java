@@ -25,7 +25,7 @@ import java.util.List;
 
 @RestController
 @RequiredArgsConstructor
-@RequestMapping("/decks")
+@RequestMapping("/api/decks")
 public class DeckController {
     private final BuildDeckUseCase buildDeckUseCase;
     private final DeckApiMapper deckApiMapper;
