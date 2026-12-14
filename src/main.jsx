@@ -1,6 +1,6 @@
 import React from "react";
 import ReactDOM from "react-dom/client";
-import { BrowserRouter } from "react-router-dom"; // ✅ <-- c’est obligatoire
+import { BrowserRouter } from "react-router-dom"; // ✅ <-- required
 import App from "./App.jsx";
 
 

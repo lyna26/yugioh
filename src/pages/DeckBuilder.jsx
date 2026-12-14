@@ -1,88 +1,157 @@
-import CardS from "./CardSearcher";
-import CardP from "./CardPreview";
+import React, { useCallback, useEffect, useMemo, useState } from "react";
+import { useNavigate, useParams } from "react-router-dom";
+import CardPreview from "./CardPreview";
+import CardSearcher from "./CardSearcher";
 import Deck from "./Deck";
-import React, { useEffect, useState } from "react";
-import axios from "axios";
+import { addCardToDeck, getDeck, removeCardFromDeck } from "../api";
 import "../assets/css/DeckBuilder.css";
-import { useParams } from "react-router-dom";
 
 export default function DeckBuilder() {
-  const { id } = useParams();
-  const [deckCollection, setDeckCollection] = useState(null);
-  const [selectedCard, setSelectedCard] = useState(null);
+    const { id } = useParams();
+    const navigate = useNavigate();
 
+    const [deck, setDeck] = useState(null);
+    const [selectedCard, setSelectedCard] = useState(null);
+    const [error, setError] = useState(null);
+    const [loading, setLoading] = useState(true);
 
-  const handleAddCardToDeck = async (deckId, cardId) => {
-      try{
-      // API pour ajouter la carte dans le deck
-      await axios.post(
-        "http://localhost:8080/deckbuilder/addCard",
-        {deckId: deckId, cardId: cardId },
-        { withCredentials: true }
-      )
-
-        fetchDeckCollections();
-          } catch (err) {
-            alert(err.response?.data?.message || "Erreur lors de l'ajout de la carte");
-          }
-        };
-
-    const handleRemoveCardToDeck = async (deckId, cardId) => {
-          try{
-        // API pour ajouter la carte dans le deck
-        await axios.post(
-          "http://localhost:8080/deckbuilder/removeCard",
-          {deckId: deckId, cardId: cardId },
-          { withCredentials: true }
-        );
-
-        fetchDeckCollections();
+    const fetchDeck = useCallback(async () => {
+        try {
+            setError(null);
+            setDeck(await getDeck(id));
         } catch (err) {
-                      alert(err.response?.data?.message || "Erreur lors de l'ajout de la carte");
-                    }
+            setError(err.message || "Unable to load the deck");
+            setDeck(null);
+        } finally {
+            setLoading(false);
+        }
+    }, [id]);
+
+    useEffect(() => {
+        fetchDeck();
+    }, [fetchDeck]);
+
+    const handleAddCardToDeck = async (deckId, cardId, section) => {
+        try {
+            setError(null);
+            setDeck(await addCardToDeck(deckId, cardId, section));
+        } catch (err) {
+            setError(err.message || "Error while adding the card");
+        }
     };
 
-  useEffect(() => {
-    fetchDeckCollections();
-  }, [id]);
+    const handleRemoveCardToDeck = async (deckId, cardId) => {
+        try {
+            setError(null);
+            setDeck(await removeCardFromDeck(deckId, cardId));
+        } catch (err) {
+            setError(err.message || "Error while removing the card");
+        }
+    };
 
-  const fetchDeckCollections = async () => {
-    try {
-      const response = await axios.get(
-        "http://localhost:8080/decks/deck",
-        { params: { id }, withCredentials: true }
-      );
+    const deckCountsByCard = useMemo(() => {
+        const result = new Map();
 
-      setDeckCollection(response.data);
+        (deck?.sections ?? []).forEach((section) => {
+            (section.cards ?? []).forEach((card) => {
+                if (card?.id == null) {
+                    return;
+                }
 
-    } catch (err) {
-      const message = err.response?.data?.message || err.message || "Erreur inconnue";
-      alert(message);
-      setDeckCollection({ decks: [] });
+                result.set(card.id, (result.get(card.id) ?? 0) + 1);
+            });
+        });
+
+        return result;
+    }, [deck]);
+
+    const violations = deck?.violations ?? [];
+    const isValid = violations.length === 0;
+
+    if (loading) {
+        return (
+            <div className="deck-editor deck-editor-loading">
+                <div className="editor-loader">Loading deck...</div>
+            </div>
+        );
     }
-  };
 
-  if (!deckCollection) return <div>Chargement...</div>;
+    if (!deck) {
+        return (
+            <div className="deck-editor deck-editor-loading">
+                <div className="editor-loader">
+                    <p>{error || "Deck introuvable"}</p>
+                    <button className="btn" onClick={() => navigate("/decks")}>
+                        Back to decks
+                    </button>
+                </div>
+            </div>
+        );
+    }
 
-  const decks = deckCollection.decks || [];
+    return (
+        <div className="deck-editor">
+            <header className="editor-topbar">
+                <div className="editor-topbar-left">
+                    <button
+                        type="button"
+                        className="editor-back"
+                        title="Back to decks"
+                        onClick={() => navigate("/decks")}
+                    >
+                        &#8592;
+                    </button>
 
-  return (
-    <div className="deck-editor-layout">
-      <div className="preview-pane">
-        <CardP card={selectedCard} />
-      </div>
+                    <div className="editor-title">
+                        <h1 className="editor-title-name">{deck.name}</h1>
+                    </div>
+                </div>
+            </header>
 
-      <div className="deck-list-container col-span-1">
-        {decks.map((deck, index) => (
-          <div key={index} className="deck-section">
-            <Deck deck={deck} onHoverCard={setSelectedCard}  onAddCard = {handleAddCardToDeck} onRemoveCard = {handleRemoveCardToDeck}/>
-          </div>
-        ))}
-      </div>
+            <div
+                className={`editor-status ${isValid ? "is-valid" : "is-warning"}`}
+            >
+                <span className="editor-status-badge">
+                    {isValid ? "Valid deck" : `${violations.length} issue(s)`}
+                </span>
 
-      <div className="list-pane">
-        <CardS onHoverCard={setSelectedCard} />
-      </div>
-    </div>
-  );
+                {!isValid && (
+                    <ul className="editor-status-list">
+                        {violations.map((violation, index) => (
+                            <li key={`${violation.code}-${index}`}>
+                                {violation.message}
+                            </li>
+                        ))}
+                    </ul>
+                )}
+            </div>
+
+            <div className="editor-body">
+                <aside className="editor-preview">
+                    <CardPreview card={selectedCard} />
+                </aside>
+
+                <main className="editor-deck">
+                    <Deck
+                        deck={deck}
+                        onHoverCard={setSelectedCard}
+                        onAddCard={handleAddCardToDeck}
+                        onRemoveCard={handleRemoveCardToDeck}
+                    />
+                </main>
+
+                <aside className="editor-search">
+                    <CardSearcher
+                        onHoverCard={setSelectedCard}
+                        onAddCard={(cardId) =>
+                            handleAddCardToDeck(deck.id, cardId)
+                        }
+                        deckCounts={deckCountsByCard}
+                    />
+                </aside>
+            </div>
+
+            {error && <div className="editor-toast">{error}</div>}
+        </div>
+    );
 }

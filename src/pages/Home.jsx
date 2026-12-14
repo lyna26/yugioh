@@ -8,6 +8,9 @@ export default function Main() {
         <Link to="/decks" className="btn btn-login">
           Deck
         </Link>
+        <Link to="/profile" className="btn btn-login">
+          Profile
+        </Link>
       </div>
     </div>
   );

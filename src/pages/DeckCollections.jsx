@@ -1,66 +1,101 @@
-import React, { useEffect, useState } from "react";
-import axios from "axios";
+import React, { useCallback, useEffect, useState } from "react";
+import { useNavigate } from "react-router-dom";
 import DeckCollection from "./DeckCollection";
+import { createDeck, getDecks } from "../api";
 
 export default function DeckCollections() {
-  const [deckCollections, setDeckCollections] = useState([]);
-  const [newDeckName, setNewDeckName] = useState("");
+    const navigate = useNavigate();
 
-  useEffect(() => {
-    fetchDeckCollections();
-  }, []);
+    const [deckCollections, setDeckCollections] = useState([]);
+    const [newDeckName, setNewDeckName] = useState("");
+    const [error, setError] = useState(null);
+    const [isLoading, setIsLoading] = useState(true);
+    const [isCreating, setIsCreating] = useState(false);
 
-  const fetchDeckCollections = async () => {
-    try {
-      const response = await axios.get("http://localhost:8080/decks", {
-        withCredentials: true
-      });
-      setDeckCollections(response.data);
-    } catch (err) {
-      console.error("Erreur lors du chargement des decks :", err);
-    }
-  };
+    const fetchDeckCollections = useCallback(async () => {
+        try {
+            setError(null);
+            setDeckCollections(await getDecks());
+        } catch (err) {
+            setError(err.message || "Unable to fetch decks");
+        } finally {
+            setIsLoading(false);
+        }
+    }, []);
 
-  const createDeckCollection = async () => {
-    try {
-      const response = await axios.post(
-        "http://localhost:8080/decks/add",
-        {name: newDeckName },
-        {withCredentials: true }
-      );
-      setNewDeckName("");
-      fetchDeckCollections();
-    } catch (err) {
-      console.error("Erreur lors de la création du deck :", err);
-    }
-  };
+    useEffect(() => {
+        fetchDeckCollections();
+    }, [fetchDeckCollections]);
 
-  return (
-   <div className = "applicationContainer">
-       <div className="text-center">00
-            <h1>DECKS</h1>
+    const createDeckCollection = async () => {
+        const name = newDeckName.trim();
+
+        if (!name) {
+            return;
+        }
+
+        try {
+            setIsCreating(true);
+            setError(null);
+
+            const newDeck = await createDeck({ name });
+
+            setNewDeckName("");
+
+            if (newDeck?.id != null) {
+                navigate(`/deckbuilder/${newDeck.id}`);
+            } else {
+                await fetchDeckCollections();
+            }
+        } catch (err) {
+            setError(err.message || "Unable to create the deck");
+        } finally {
+            setIsCreating(false);
+        }
+    };
+
+    return (
+        <div className="applicationContainer">
+            <div className="text-center">
+                <h1>DECKS</h1>
+            </div>
+
+            <div>
+                <div className="buttons flex gap-2 mb-4">
+                    <input
+                        type="text"
+                        value={newDeckName}
+                        placeholder="New deck name"
+                        onChange={(e) => setNewDeckName(e.target.value)}
+                    />
+
+                    <button
+                        onClick={createDeckCollection}
+                        className="btn"
+                        disabled={!newDeckName.trim() || isCreating}
+                    >
+                        {isCreating ? "CREATING..." : "CREATE DECK"}
+                    </button>
+                </div>
+
+                {error && <p className="deck-error">{error}</p>}
+
+                <div className="deck-container">
+                    {isLoading ? (
+                        <p>Loading decks...</p>
+                    ) : (
+                        <ul className="deck-list">
+                            {deckCollections.map((deckCollection) => (
+                                <DeckCollection
+                                    key={deckCollection.id}
+                                    deckCollection={deckCollection}
+                                    onDeckChange={fetchDeckCollections}
+                                />
+                            ))}
+                        </ul>
+                    )}
+                </div>
+            </div>
         </div>
-      <div>
-          <div className="buttons flex gap-2 mb-4">
-            <input
-              type="text"
-              value={newDeckName}
-              placeholder="Nom du nouveau deck"
-              onChange={(e) => setNewDeckName(e.target.value)}
-            />
-            <button onClick={createDeckCollection} className = "btn">CREATE DECK</button>
-          </div>
-
-          <div className="deck-container">
-              <ul className = "deck-list">
-            {deckCollections.map((deckCollection) => (
-              <DeckCollection
-                deckCollection = {deckCollection}
-                onDeckChange={fetchDeckCollections}
-              />
-            ))}</ul>
-          </div>
-      </div>
-   </div>
-  );
+    );
 }

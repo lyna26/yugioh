@@ -1,51 +1,88 @@
-/* Conteneur principal qui active Flexbox */
-.yugioh-card-container {
-    display: flex; /* Active le modèle Flexbox */
-    gap: 20px; /* Ajoute un espacement entre l'image et les détails */
-    padding: 15px;
-    border: 1px solid #ccc; /* Juste pour visualiser le conteneur */
-    background-color: #202020; /* Fond sombre pour coller à l'interface Yu-Gi-Oh! */
-    color: white;
+
+.search-card {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    padding: 6px 8px;
     border-radius: 8px;
-    /* Optionnel : aligner verticalement les deux blocs au début */
-    align-items: flex-start;
+    border: 1px solid transparent;
+    background: #0b111b;
+    cursor: grab;
+    user-select: none;
+    transition: background 0.12s, border-color 0.12s, transform 0.12s;
 }
 
-/* Zone 1 : L'image */
-.card-image-wrapper {
-    /* L'image prend une taille fixe ou une fraction de l'espace */
-    flex: 0 0 200px; /* Ne grandit pas (0), ne rétrécit pas (0), largeur de base de 200px */
-    margin: 0; /* Réinitialise la marge par défaut de <figure> */
+.search-card:hover {
+    background: #121c2b;
+    border-color: #2c3f5c;
+    transform: translateX(2px);
 }
 
-.card-image {
-    width: 100%; /* L'image remplit la largeur de son conteneur (200px) */
-    height: auto;
-    display: block; /* Supprime l'espace sous l'image */
+.search-card:active {
+    cursor: grabbing;
 }
 
-/* Zone 2 : Les détails */
-.card-details {
-    /* Les détails prennent l'espace restant */
-    flex: 1; /* Permet au bloc de s'étendre et d'occuper tout l'espace disponible */
-    /* On peut aussi utiliser display: flex; et flex-direction: column; ici
-       pour organiser les éléments internes (nom, type, stats) */
+.search-card-thumb {
+    width: 38px;
+    height: 55px;
+    object-fit: cover;
+    border-radius: 3px;
+    flex: 0 0 auto;
+    background: #070b12;
+    box-shadow: 0 2px 6px rgba(0, 0, 0, 0.45);
 }
 
-.card-name {
-    margin-top: 0;
+.search-card-info {
+    display: flex;
+    flex-direction: column;
+    gap: 2px;
+    min-width: 0;
+    flex: 1;
 }
-3. Alternative : CSS Grid
-CSS Grid est également parfait pour cette tâche et peut être plus intuitif si vous pensez en termes de colonnes.
 
-CSS
+.search-card-name {
+    font-size: 13px;
+    font-weight: 600;
+    color: #e8eef8;
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+}
 
-.yugioh-card-container {
-    display: grid; /* Active le modèle Grid */
-    /* Définit deux colonnes : 200px pour la première (image) et le reste pour la seconde (détails) */
-    grid-template-columns: 200px 1fr;
-    gap: 20px;
-    padding: 15px;
-    background-color: #202020;
-    color: white;
+.search-card-type {
+    font-size: 11px;
+    color: #a48bff;
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+}
+
+.search-card-strategy {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 2px 10px;
+    font-size: 11px;
+    color: #8fa2bd;
+}
+
+.search-card-strategy > div {
+    white-space: nowrap;
+}
+
+.search-card-count {
+    flex: 0 0 auto;
+    padding: 3px 7px;
+    border-radius: 6px;
+    font-size: 11px;
+    font-weight: 700;
+    color: #3ddc97;
+    background: rgba(61, 220, 151, 0.12);
+}
+
+.search-card-drag {
+    flex: 0 0 auto;
+    padding-right: 2px;
+    color: #3a4d69;
+    font-size: 12px;
+    letter-spacing: -2px;
 }

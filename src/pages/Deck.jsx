@@ -1,48 +1,256 @@
-import Card from "./Card";
+import { useState } from "react";
 
-export default function Deck({ deck, onHoverCard,  onAddCard, onRemoveCard}) {
-    // Sécuriser la liste des cartes
-    const cards = Array.isArray(deck.cardList) ? deck.cardList : [];
+const SECTION_ORDER = ["MAIN", "EXTRA", "SIDE"];
+const MAX_COPIES_PER_CARD = 3;
 
-     const handleDrop = (e) => {
+const SECTION_TYPES = {
+    MAIN: ["MONSTER", "SPELL", "TRAP"],
+    EXTRA: ["RITUAL", "FUSION", "SYNCHRO", "XYZ", "LINK"],
+    SIDE: ["MONSTER", "SPELL", "TRAP"],
+};
+
+const TYPE_META = {
+    MONSTER: { icon: "monster", label: "Monsters" },
+    SPELL: { icon: "spell", label: "Spells" },
+    TRAP: { icon: "trap", label: "Traps" },
+    RITUAL: { icon: "ritual", label: "Ritual" },
+    FUSION: { icon: "fusion", label: "Fusion" },
+    SYNCHRO: { icon: "synchro", label: "Synchro" },
+    XYZ: { icon: "xyz", label: "Xyz" },
+    LINK: { icon: "link", label: "Link" },
+};
+
+function cardType(card) {
+    return (card?.type ?? "").toLowerCase();
+}
+
+function matchesType(card, key) {
+    const type = cardType(card);
+
+    switch (key) {
+        case "MONSTER":
+            return type.includes("monster");
+        case "SPELL":
+            return type.includes("spell");
+        case "TRAP":
+            return type.includes("trap");
+        case "RITUAL":
+            return type.includes("ritual");
+        case "FUSION":
+            return type.includes("fusion");
+        case "SYNCHRO":
+            return type.includes("synchro");
+        case "XYZ":
+            return type.includes("xyz");
+        case "LINK":
+            return type.includes("link");
+        default:
+            return false;
+    }
+}
+
+function groupCards(cards) {
+    const groups = [];
+    const indexById = new Map();
+
+    (cards ?? []).forEach((card) => {
+        const key = card?.id ?? null;
+
+        if (key != null && indexById.has(key)) {
+            groups[indexById.get(key)].count += 1;
+            return;
+        }
+
+        if (key != null) {
+            indexById.set(key, groups.length);
+        }
+
+        groups.push({ card, count: 1 });
+    });
+
+    return groups;
+}
+
+export default function Deck({ deck, onHoverCard, onAddCard, onRemoveCard }) {
+    const [dragSection, setDragSection] = useState(null);
+
+    if (!deck) {
+        return null;
+    }
+
+    const sections = [...(deck.sections ?? [])].sort(
+        (a, b) => SECTION_ORDER.indexOf(a.type) - SECTION_ORDER.indexOf(b.type)
+    );
+
+    const handleDrop = (e, sectionType) => {
         e.preventDefault();
-        const card = JSON.parse(e.dataTransfer.getData("card"));
-        onAddCard(deck.id, card.id);
-      };
+        e.stopPropagation();
+        setDragSection(null);
 
-      const handleRightClick = (e, card) => {
-            e.preventDefault();
+        let card;
+        try {
+            card = JSON.parse(e.dataTransfer.getData("card"));
+        } catch {
+            return;
+        }
+
+        if (onAddCard && card && card.id != null) {
+            onAddCard(deck.id, card.id, sectionType);
+        }
+    };
+
+    const handleDragLeave = (e, sectionType) => {
+        if (!e.currentTarget.contains(e.relatedTarget)) {
+            setDragSection((current) =>
+                current === sectionType ? null : current
+            );
+        }
+    };
+
+    const handleRightClick = (e, card) => {
+        e.preventDefault();
+
+        if (onRemoveCard && card && card.id != null) {
             onRemoveCard(deck.id, card.id);
-
-        };
+        }
+    };
 
     return (
-        <div className="deck" onDragOver={(e) => e.preventDefault()}
-                                    onDrop={handleDrop}>
-            <h3>
-                {deck.type} [{cards.length}]
-            </h3>
+        <div className="deck">
+            {sections.map((section, sectionIndex) => {
+                const cards = section.cards ?? [];
+                const groups = groupCards(cards);
+                const count = cards.length;
+                const types = SECTION_TYPES[section.type] ?? [
+                    "MONSTER",
+                    "SPELL",
+                    "TRAP",
+                ];
 
-            <div className="cards-grid">
-                {cards.length > 0 ? (
-                    cards.map((card, idx) => (
-                        <div
-                            key={card?.id ?? `card-${idx}`} // évite le crash même si id manque
-                            onMouseEnter={() => card && onHoverCard(card)}
-                            onMouseLeave={() => onHoverCard(null)}
-                            onContextMenu={(e) => handleRightClick(e, card)}
-                        >
-                            {card ? (
-                                <Card card={card} />
+                const typeCounts = types.reduce((counts, key) => {
+                    counts[key] = cards.filter((card) =>
+                        matchesType(card, key)
+                    ).length;
+                    return counts;
+                }, {});
+
+                return (
+                    <section
+                        key={section.type ?? sectionIndex}
+                        className={`deck-section deck-section-${(
+                            section.type ?? ""
+                        ).toLowerCase()}${
+                            dragSection === section.type ? " is-dragover" : ""
+                        }`}
+                        title={`Drop a card into ${section.type}`}
+                        onDragOver={(e) => {
+                            e.preventDefault();
+                            setDragSection(section.type);
+                        }}
+                        onDragLeave={(e) => handleDragLeave(e, section.type)}
+                        onDrop={(e) => handleDrop(e, section.type)}
+                    >
+                        <header className="deck-section-header">
+                            <span className="deck-section-title">
+                                <span className="deck-section-name">
+                                    {section.type}
+                                </span>
+                                <span className="deck-section-total">
+                                    [{count}]
+                                </span>
+                            </span>
+
+                            <div className="deck-section-types">
+                                {types
+                                    .filter((key) => (typeCounts[key] ?? 0) > 0)
+                                    .map((key) => {
+                                        const meta = TYPE_META[key];
+
+                                        return (
+                                            <span
+                                                key={key}
+                                                className="deck-type-count"
+                                                title={`${meta.label} : ${
+                                                    typeCounts[key] ?? 0
+                                                }`}
+                                            >
+                                                <span
+                                                    className={`deck-type-icon deck-type-icon-${meta.icon}`}
+                                                    aria-hidden="true"
+                                                />
+                                                <span>
+                                                    [{typeCounts[key] ?? 0}]
+                                                </span>
+                                            </span>
+                                        );
+                                    })}
+                            </div>
+                        </header>
+
+                        <div className="deck-card-grid">
+                            {groups.length > 0 ? (
+                                groups.map(({ card, count: copies }, index) => (
+                                    <div
+                                        key={`${section.type}-${
+                                            card?.id ?? "invalid"
+                                        }-${index}`}
+                                        className="deck-card-tile"
+                                        title={
+                                            card
+                                                ? `${card.name} — right-click to remove one copy`
+                                                : "Invalid card"
+                                        }
+                                        onMouseEnter={() =>
+                                            card && onHoverCard && onHoverCard(card)
+                                        }
+                                        onMouseLeave={() =>
+                                            card && onHoverCard && onHoverCard(null)
+                                        }
+                                        onClick={() =>
+                                            card && onHoverCard && onHoverCard(card)
+                                        }
+                                        onContextMenu={(e) =>
+                                            handleRightClick(e, card)
+                                        }
+                                    >
+                                        {card ? (
+                                            <>
+                                                <img
+                                                    className="deck-card-image"
+                                                    src={
+                                                        card.imageUrlSmall ??
+                                                        card.imageUrl
+                                                    }
+                                                    alt={card.name}
+                                                    loading="lazy"
+                                                />
+                                                <span
+                                                    className={`deck-card-copies ${
+                                                        copies <=
+                                                        MAX_COPIES_PER_CARD
+                                                            ? "is-valid"
+                                                            : "is-invalid"
+                                                    }`}
+                                                >
+                                                    ×{copies}
+                                                </span>
+                                            </>
+                                        ) : (
+                                            <span className="deck-card-invalid">
+                                                ?
+                                            </span>
+                                        )}
+                                    </div>
+                                ))
                             ) : (
-                                <p>Carte invalide</p>
+                                <p className="deck-empty">
+                                    Drop a card here
+                                </p>
                             )}
                         </div>
-                    ))
-                ) : (
-                    <p className="empty-deck">Aucune carte</p>
-                )}
-            </div>
+                    </section>
+                );
+            })}
         </div>
     );
 }
