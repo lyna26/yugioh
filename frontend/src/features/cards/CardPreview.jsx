@@ -1,4 +1,4 @@
-import "../assets/css/CardPreview.css";
+import "./CardPreview.css";
 
 const PLACEHOLDER_IMAGE = "https://duelingnexus.com/assets/images/cover.png";
 

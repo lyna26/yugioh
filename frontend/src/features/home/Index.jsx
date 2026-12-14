@@ -1,6 +1,6 @@
 import React from "react";
 import { Link } from "react-router-dom"; // for navigation between pages
-import "../assets/css/Generale.css"; // existing CSS
+import "@/shared/styles/Generale.css";
 
 export default function MainMenu() {
   return (

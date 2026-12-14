@@ -1,5 +1,5 @@
 import React, { useMemo, useState } from "react";
-import { searchCards } from "../api";
+import { searchCards } from "@/shared/api";
 import Card from "./CardSearchResult";
 
 // Mirrors the backend CardType enum: MONSTER, SPELL, TRAP.

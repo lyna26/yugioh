@@ -1,10 +1,10 @@
 import React, { useCallback, useEffect, useMemo, useState } from "react";
 import { useNavigate, useParams } from "react-router-dom";
-import CardPreview from "./CardPreview";
-import CardSearcher from "./CardSearcher";
+import CardPreview from "@/features/cards/CardPreview";
+import CardSearcher from "@/features/cards/CardSearcher";
 import Deck from "./Deck";
-import { addCardToDeck, getDeck, removeCardFromDeck } from "../api";
-import "../assets/css/DeckBuilder.css";
+import { addCardToDeck, getDeck, removeCardFromDeck } from "@/shared/api";
+import "./DeckBuilder.css";
 
 export default function DeckBuilder() {
     const { id } = useParams();

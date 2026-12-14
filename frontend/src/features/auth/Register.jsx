@@ -1,5 +1,5 @@
 import React, { useState } from "react";
-import "../assets/css/Generale.css";
+import "@/shared/styles/Generale.css";
 import { useNavigate } from "react-router-dom"; // for redirection after registration
 
 export default function Register() {

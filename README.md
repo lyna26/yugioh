@@ -15,15 +15,44 @@ in a single repository and a single deployable jar.
 yugioh/
 ├── frontend/                 # React application (imported with its Git history)
 │   ├── src/
+│   │   ├── app/              # Application shell and routes
+│   │   ├── features/         # Feature modules: auth, cards, decks, home
+│   │   └── shared/           # API client and shared styles
 │   ├── public/
 │   ├── package.json
+│   ├── jsconfig.json         # `@` -> `frontend/src` alias for editors
 │   └── vite.config.js        # Dev proxy: /api -> http://localhost:8080
-├── src/main/java/            # Spring Boot application
+├── src/main/java/com/example/yugioh/
+│   ├── domain/               # Entities, value objects, rules, domain exceptions
+│   ├── application/          # Use cases, services and ports
+│   │   ├── port/in/          # Inbound ports (use case interfaces)
+│   │   ├── port/out/         # Outbound ports (repository/gateway interfaces)
+│   │   └── service/          # Application services implementing inbound ports
+│   └── infrastructure/       # Adapters around the domain
+│       ├── in/               # REST controllers, batch jobs, security filter
+│       ├── out/              # JPA persistence, security adapters, YGOPRO client
+│       └── config/           # Spring configuration and properties
 ├── src/main/resources/
 │   └── application.yml       # Database and JWT configuration
 ├── pom.xml                   # Builds the frontend and embeds it in the jar
 └── mvnw / mvnw.cmd
 ```
+
+## Architecture
+
+**Backend: hexagonal architecture.** Dependencies point inward: `infrastructure`
+depends on `application`, which depends on `domain`. The domain has no framework
+or persistence dependency. Application services implement inbound ports
+(`application/port/in`) and use outbound ports (`application/port/out`), which
+are implemented by infrastructure adapters. JPA entities and repositories live
+in `infrastructure/out/persistence`, never in the domain or application layers.
+
+**Frontend: feature-based architecture.** Code is grouped by business feature
+(`features/auth`, `features/cards`, `features/decks`, `features/home`) rather
+than by technical type. Each feature owns its components and styles, while
+cross-feature code (HTTP client, shared styles) lives in `shared/`. The `@` alias
+maps to `frontend/src`, so imports stay stable when files move inside a feature.
+
 
 ## Prerequisites
 

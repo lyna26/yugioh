@@ -1,6 +1,6 @@
-import "../assets/css/DeckCollection.css";
+import "./DeckCollection.css";
 import { useNavigate } from "react-router-dom";
-import { deleteDeck, renameDeck } from "../api";
+import { deleteDeck, renameDeck } from "@/shared/api";
 
 export default function DeckCollection({ deckCollection, onDeckChange }) {
     const { id, name } = deckCollection;

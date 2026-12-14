@@ -1,12 +1,12 @@
 import React from "react";
 import { Routes, Route } from "react-router-dom";
-import Login from "./pages/Login.jsx";
-import MainMenu from "./pages/Index.jsx";
-import Register from "./pages/Register.jsx";
-import DeckCollections from "./pages/DeckCollections.jsx";
-import Home from "./pages/Home.jsx";
-import DeckBuilder from "./pages/DeckBuilder.jsx";
-import Profile from "./pages/Profile.jsx";
+import Login from "@/features/auth/Login.jsx";
+import MainMenu from "@/features/home/Index.jsx";
+import Register from "@/features/auth/Register.jsx";
+import DeckCollections from "@/features/decks/DeckCollections.jsx";
+import Home from "@/features/home/Home.jsx";
+import DeckBuilder from "@/features/decks/DeckBuilder.jsx";
+import Profile from "@/features/auth/Profile.jsx";
 
 export default function App() {
 	return (

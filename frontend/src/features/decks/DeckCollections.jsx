@@ -1,7 +1,7 @@
 import React, { useCallback, useEffect, useState } from "react";
 import { useNavigate } from "react-router-dom";
 import DeckCollection from "./DeckCollection";
-import { createDeck, getDecks } from "../api";
+import { createDeck, getDecks } from "@/shared/api";
 
 export default function DeckCollections() {
     const navigate = useNavigate();

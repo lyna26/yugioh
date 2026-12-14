@@ -1,4 +1,4 @@
-import "../assets/css/Card.css";
+import "./Card.css";
 import { getStrategy } from "./strategies/StrategyFactory";
 
 export default function CardSearchResult({ card, onDrag, onAdd, count = 0 }) {
