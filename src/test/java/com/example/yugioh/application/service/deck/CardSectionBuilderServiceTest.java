@@ -7,6 +7,7 @@ import com.example.yugioh.domain.card.model.Card;
 import com.example.yugioh.domain.deck.exception.CardNotFoundInDeckException;
 import com.example.yugioh.domain.deck.exception.DeckNotFoundException;
 import com.example.yugioh.domain.deck.model.Deck;
+import com.example.yugioh.domain.deck.model.DeckSection;
 import com.example.yugioh.domain.deck.model.enumeration.DeckSectionType;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.extension.ExtendWith;
@@ -14,6 +15,7 @@ import org.mockito.InjectMocks;
 import org.mockito.Mock;
 import org.mockito.junit.jupiter.MockitoExtension;
 
+import java.util.ArrayList;
 import java.util.List;
 import java.util.Optional;
 
@@ -144,6 +146,32 @@ class CardSectionBuilderServiceTest {
     }
 
     @Test
+    void shouldThrowWhenTargetSectionIsFull() {
+        // Given
+        Deck deck = new Deck(1L, 42L, "Mon deck", List.of(
+                new DeckSection(List.of(), DeckSectionType.MAIN),
+                new DeckSection(List.of(), DeckSectionType.EXTRA),
+                new DeckSection(fullSideCards(), DeckSectionType.SIDE)
+        ));
+        Card card = card(10L, "Dark Magician", "Effect Monster");
+
+        when(deckRepositoryPort.findByIdAndUserId(1L, 42L))
+                .thenReturn(Optional.of(deck));
+        when(cardRepositoryPort.findById(10L))
+                .thenReturn(Optional.of(card));
+
+        // When & Then
+        assertThrows(
+                IllegalArgumentException.class,
+                () -> cardSectionBuilderService.addCard(
+                        1L, 42L, 10L, DeckSectionType.SIDE
+                )
+        );
+
+        verify(deckRepositoryPort, never()).save(any(Deck.class));
+    }
+
+    @Test
     void shouldThrowWhenCardDoesNotExist() {
         // Given
         Deck deck = new Deck(1L, 42L, "Mon deck", List.of());
@@ -235,5 +263,15 @@ class CardSectionBuilderServiceTest {
                 .name(name)
                 .type(type)
                 .build();
+    }
+
+    private List<Card> fullSideCards() {
+        List<Card> cards = new ArrayList<>();
+
+        for (int i = 0; i < DeckSectionType.SIDE.getMaxCard(); i++) {
+            cards.add(card(100L + i, "Card " + i, "Effect Monster"));
+        }
+
+        return cards;
     }
 }

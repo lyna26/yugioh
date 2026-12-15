@@ -13,7 +13,10 @@ public class UserApiMapper {
                 user.id(),
                 user.username(),
                 user.email(),
-                user.role()
+                user.role(),
+                user.avatarUrl(),
+                user.playmateUrl(),
+                user.sleevesUrl()
         );
     }
 }

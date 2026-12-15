@@ -55,6 +55,15 @@ public class UserEntity {
     @Column(nullable = false)
     private AuthProvider provider;
 
+    @Column(name = "avatar_url", length = 500)
+    private String avatarUrl;
+
+    @Column(name = "playmate_url", length = 500)
+    private String playmateUrl;
+
+    @Column(name = "sleeves_url", length = 500)
+    private String sleevesUrl;
+
     @Column(name = "created_at", updatable = false)
     private LocalDateTime createdAt;
 

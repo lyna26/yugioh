@@ -8,6 +8,7 @@ import com.example.yugioh.domain.card.model.Card;
 import com.example.yugioh.domain.deck.exception.CardNotFoundInDeckException;
 import com.example.yugioh.domain.deck.exception.DeckNotFoundException;
 import com.example.yugioh.domain.deck.model.Deck;
+import com.example.yugioh.domain.deck.model.DeckSection;
 import com.example.yugioh.domain.deck.model.enumeration.DeckSectionType;
 import lombok.RequiredArgsConstructor;
 import org.springframework.stereotype.Service;
@@ -33,6 +34,15 @@ public class CardSectionBuilderService implements CardSectionBuilderUseCase {
             throw new IllegalArgumentException(
                     "Card %s cannot be added to the %s section"
                             .formatted(card.name(), targetSection)
+            );
+        }
+
+        DeckSection targetSectionInstance = deck.getSection(targetSection);
+
+        if (targetSectionInstance.isFull()) {
+            throw new IllegalArgumentException(
+                    "Section %s is full (max %d cards)"
+                            .formatted(targetSection, targetSectionInstance.maxCard())
             );
         }
 

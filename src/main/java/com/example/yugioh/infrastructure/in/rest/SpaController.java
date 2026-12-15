@@ -16,6 +16,7 @@ public class SpaController {
             "/register",
             "/decks",
             "/home",
+            "/duel",
             "/profile",
             "/profile/**",
             "/deckbuilder/**"

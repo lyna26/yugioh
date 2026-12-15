@@ -15,7 +15,10 @@ public record User(
         String email,
         String password,
         UserRole role,
-        AuthProvider provider
+        AuthProvider provider,
+        String avatarUrl,
+        String playmateUrl,
+        String sleevesUrl
         ) {
     public User {
         Objects.requireNonNull(username, "Username cannot be null");
@@ -41,7 +44,22 @@ public record User(
     }
 
     public User(String username, String email, String password, UserRole role, AuthProvider authProvider) {
-        this(null, username, email, password, role, authProvider);
+        this(null, username, email, password, role, authProvider, null, null, null);
+    }
+
+    public String profileImageUrl(ProfileImageType type) {
+        return switch (type) {
+            case AVATAR -> avatarUrl;
+            case PLAYMATE -> playmateUrl;
+            case SLEEVES -> sleevesUrl;
+        };
+    }
+
+    public User withProfileImage(ProfileImageType type, String imageUrl) {
+        return switch (type) {
+            case AVATAR -> new User(id, username, email, password, role, provider, imageUrl, playmateUrl, sleevesUrl);
+            case PLAYMATE -> new User(id, username, email, password, role, provider, avatarUrl, imageUrl, sleevesUrl);
+            case SLEEVES -> new User(id, username, email, password, role, provider, avatarUrl, playmateUrl, imageUrl);
+        };
     }
 }
-

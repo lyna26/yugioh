@@ -24,10 +24,6 @@ public enum Limit {
         return nbCopies <= nbCardCopies;
     }
 
-    /**
-     * Parses a banlist value as returned by the YGOPRODeck API
-     * ("Forbidden", "Limited", "Semi-Limited", ...).
-     */
     public static Optional<Limit> from(String value) {
         if (value == null || value.isBlank()) {
             return Optional.empty();

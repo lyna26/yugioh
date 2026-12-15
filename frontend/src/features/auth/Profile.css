@@ -1,0 +1,210 @@
+.profile-page {
+    display: flex;
+    align-items: flex-start;
+    justify-content: center;
+    min-height: calc(100vh - var(--navbar-height, 0px));
+    padding: 48px 20px;
+    box-sizing: border-box;
+    color: #e8eef8;
+    font-family: "Segoe UI", "Inter", system-ui, -apple-system, sans-serif;
+}
+
+.profile-card {
+    width: min(780px, 100%);
+    padding: 36px 34px;
+    border: 1px solid #223047;
+    border-radius: 16px;
+    background:
+        radial-gradient(circle at 15% 0%, rgba(124, 92, 255, 0.16) 0%, transparent 55%),
+        linear-gradient(180deg, #131c2b, #0f1622);
+    box-shadow: 0 25px 60px rgba(0, 0, 0, 0.45);
+    text-align: center;
+}
+
+.profile-avatar {
+    display: grid;
+    place-items: center;
+    width: 74px;
+    height: 74px;
+    margin: 0 auto 16px;
+    border-radius: 50%;
+    overflow: hidden;
+    background: linear-gradient(160deg, #a48bff, #5b2bb0);
+    box-shadow: inset 0 0 0 2px rgba(255, 255, 255, 0.22),
+        0 10px 26px rgba(124, 92, 255, 0.35);
+    font-size: 30px;
+    font-weight: 800;
+}
+
+.profile-avatar-img {
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+    display: block;
+}
+
+.profile-name {
+    margin: 0;
+    font-size: 24px;
+    font-weight: 800;
+    letter-spacing: 0.03em;
+    word-break: break-word;
+}
+
+.profile-role {
+    display: inline-block;
+    margin: 10px 0 0;
+    padding: 3px 10px;
+    border: 1px solid rgba(124, 92, 255, 0.45);
+    border-radius: 999px;
+    background: rgba(124, 92, 255, 0.14);
+    color: #a48bff;
+    font-size: 11px;
+    font-weight: 700;
+    letter-spacing: 0.08em;
+    text-transform: uppercase;
+}
+
+.profile-details {
+    display: grid;
+    grid-template-columns: auto 1fr;
+    gap: 10px 16px;
+    margin: 28px 0 0;
+    padding: 18px 20px;
+    border: 1px solid #223047;
+    border-radius: 11px;
+    background: rgba(10, 15, 23, 0.6);
+    font-size: 13px;
+    text-align: left;
+}
+
+.profile-details dt {
+    color: #8fa2bd;
+    font-weight: 600;
+}
+
+.profile-details dd {
+    margin: 0;
+    color: #e8eef8;
+    font-weight: 600;
+    overflow: hidden;
+    text-overflow: ellipsis;
+}
+
+.profile-images {
+    margin-top: 28px;
+}
+
+.profile-images-title {
+    margin: 0 0 14px;
+    color: #8fa2bd;
+    font-size: 12px;
+    font-weight: 700;
+    letter-spacing: 0.12em;
+    text-transform: uppercase;
+    text-align: left;
+}
+
+.profile-images-grid {
+    display: grid;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: 16px;
+}
+
+.profile-image-slot {
+    display: flex;
+    flex-direction: column;
+    overflow: hidden;
+    border: 1px solid #223047;
+    border-radius: 12px;
+    background: rgba(10, 15, 23, 0.6);
+}
+
+.profile-image-preview {
+    display: grid;
+    place-items: center;
+    width: 100%;
+    aspect-ratio: 4 / 3;
+    overflow: hidden;
+    background:
+        radial-gradient(circle at 50% 35%, rgba(124, 92, 255, 0.22), transparent 65%),
+        #0b111c;
+}
+
+.profile-image-preview img {
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+    display: block;
+}
+
+.profile-image-slot--avatar .profile-image-preview img {
+    width: 78%;
+    height: 78%;
+    border-radius: 50%;
+    border: 2px solid rgba(164, 139, 255, 0.55);
+}
+
+.profile-image-placeholder {
+    color: #6d7f9b;
+    font-size: 11px;
+    font-weight: 700;
+    letter-spacing: 0.1em;
+    text-transform: uppercase;
+}
+
+.profile-image-meta {
+    display: flex;
+    flex-direction: column;
+    align-items: stretch;
+    gap: 8px;
+    padding: 12px;
+}
+
+.profile-image-label {
+    color: #e8eef8;
+    font-size: 13px;
+    font-weight: 700;
+    letter-spacing: 0.04em;
+}
+
+.profile-upload-btn {
+    padding: 8px 10px;
+    border-radius: 7px;
+    background: #7a1cf0;
+    color: #ffffff;
+    font-size: 11px;
+    font-weight: 700;
+    letter-spacing: 0.06em;
+    text-transform: uppercase;
+    text-align: center;
+    cursor: pointer;
+    transition: background 0.15s, box-shadow 0.15s;
+}
+
+.profile-upload-btn:hover {
+    background: #9b32ff;
+    box-shadow: 0 0 12px rgba(122, 28, 240, 0.55);
+}
+
+.profile-upload-btn.is-disabled {
+    opacity: 0.6;
+    pointer-events: none;
+}
+
+.profile-file-input {
+    display: none;
+}
+
+.profile-upload-error {
+    margin: 0;
+    color: #ff8a8a;
+    font-size: 11px;
+    line-height: 1.35;
+}
+
+@media (max-width: 640px) {
+    .profile-images-grid {
+        grid-template-columns: 1fr;
+    }
+}

@@ -177,4 +177,10 @@ public class AuthService implements AuthUseCase {
                 tokenHash,
                 Instant.now()
         );}
+
+    @Override
+    public User getUser(Long userId) {
+        return userRepository.findById(userId)
+                .orElseThrow(() -> new IllegalArgumentException("User not found: " + userId));
+    }
 }

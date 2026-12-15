@@ -39,15 +39,23 @@ public class UserJpaAdapter implements UserRepositoryPort {
     @Override
     @Transactional
     public User save(User user) {
-        UserEntity entity =
+        UserEntity entity;
 
-              UserEntity.builder()
-                      .username(user.username())
-                      .email(user.email())
-                      .password(user.password())
-                      .role(user.role())
-                      .provider(user.provider())
-                      .build();
+        if (user.id() != null) {
+            entity = jpaRepository.findById(user.id())
+                    .orElseThrow(() -> new IllegalArgumentException("User not found: " + user.id()));
+        } else {
+            entity = new UserEntity();
+        }
+
+        entity.setUsername(user.username());
+        entity.setEmail(user.email());
+        entity.setPassword(user.password());
+        entity.setRole(user.role());
+        entity.setProvider(user.provider());
+        entity.setAvatarUrl(user.avatarUrl());
+        entity.setPlaymateUrl(user.playmateUrl());
+        entity.setSleevesUrl(user.sleevesUrl());
 
         UserEntity savedEntity = jpaRepository.save(entity);
 

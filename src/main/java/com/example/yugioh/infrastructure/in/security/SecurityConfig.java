@@ -63,6 +63,7 @@ public class SecurityConfig {
                                 "/register",
                                 "/decks",
                                 "/home",
+                                "/duel",
                                 "/profile",
                                 "/profile/**",
                                 "/deckbuilder/**"

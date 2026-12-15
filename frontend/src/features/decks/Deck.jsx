@@ -4,9 +4,9 @@ const SECTION_ORDER = ["MAIN", "EXTRA", "SIDE"];
 const MAX_COPIES_PER_CARD = 3;
 
 const SECTION_TYPES = {
-    MAIN: ["MONSTER", "SPELL", "TRAP"],
-    EXTRA: ["RITUAL", "FUSION", "SYNCHRO", "XYZ", "LINK"],
-    SIDE: ["MONSTER", "SPELL", "TRAP"],
+    MAIN: ["MONSTER", "RITUAL", "SPELL", "TRAP"],
+    EXTRA: ["FUSION", "SYNCHRO", "XYZ", "LINK"],
+    SIDE: ["MONSTER", "RITUAL", "SPELL", "TRAP"],
 };
 
 const TYPE_META = {
@@ -24,18 +24,23 @@ function cardType(card) {
     return (card?.type ?? "").toLowerCase();
 }
 
+function isRitualMonster(card) {
+    const type = cardType(card);
+    return type.includes("monster") && type.includes("ritual");
+}
+
 function matchesType(card, key) {
     const type = cardType(card);
 
     switch (key) {
         case "MONSTER":
-            return type.includes("monster");
+            return type.includes("monster") && !isRitualMonster(card);
         case "SPELL":
             return type.includes("spell");
         case "TRAP":
             return type.includes("trap");
         case "RITUAL":
-            return type.includes("ritual");
+            return isRitualMonster(card);
         case "FUSION":
             return type.includes("fusion");
         case "SYNCHRO":
@@ -71,6 +76,22 @@ function groupCards(cards) {
     return groups;
 }
 
+// Mirrors the backend DeckSectionType limits (MAIN 60, EXTRA 15, SIDE 15).
+// Used as a fallback when the deck payload does not expose maxCard.
+const SECTION_LIMITS = {
+    MAIN: 60,
+    EXTRA: 15,
+    SIDE: 15,
+};
+
+function sectionMax(section) {
+    if (section && section.maxCard != null) {
+        return section.maxCard;
+    }
+
+    return SECTION_LIMITS[section?.type] ?? Number.POSITIVE_INFINITY;
+}
+
 export default function Deck({ deck, onHoverCard, onAddCard, onRemoveCard }) {
     const [dragSection, setDragSection] = useState(null);
 
@@ -94,7 +115,18 @@ export default function Deck({ deck, onHoverCard, onAddCard, onRemoveCard }) {
             return;
         }
 
-        if (onAddCard && card && card.id != null) {
+        if (!card || card.id == null) {
+            return;
+        }
+
+        const targetSection = sections.find((s) => s.type === sectionType);
+
+        // A full section cannot receive another card.
+        if (!targetSection || (targetSection.cards?.length ?? 0) >= sectionMax(targetSection)) {
+            return;
+        }
+
+        if (onAddCard) {
             onAddCard(deck.id, card.id, sectionType);
         }
     };
@@ -121,6 +153,8 @@ export default function Deck({ deck, onHoverCard, onAddCard, onRemoveCard }) {
                 const cards = section.cards ?? [];
                 const groups = groupCards(cards);
                 const count = cards.length;
+                const max = sectionMax(section);
+                const isFull = count >= max;
                 const types = SECTION_TYPES[section.type] ?? [
                     "MONSTER",
                     "SPELL",
@@ -139,11 +173,18 @@ export default function Deck({ deck, onHoverCard, onAddCard, onRemoveCard }) {
                         key={section.type ?? sectionIndex}
                         className={`deck-section deck-section-${(
                             section.type ?? ""
-                        ).toLowerCase()}${
+                        ).toLowerCase()}${isFull ? " is-full" : ""}${
                             dragSection === section.type ? " is-dragover" : ""
                         }`}
-                        title={`Drop a card into ${section.type}`}
+                        title={
+                            isFull
+                                ? `Section ${section.type} is full (max ${max})`
+                                : `Drop a card into ${section.type}`
+                        }
                         onDragOver={(e) => {
+                            if (isFull) {
+                                return;
+                            }
                             e.preventDefault();
                             setDragSection(section.type);
                         }}
@@ -156,7 +197,7 @@ export default function Deck({ deck, onHoverCard, onAddCard, onRemoveCard }) {
                                     {section.type}
                                 </span>
                                 <span className="deck-section-total">
-                                    [{count}]
+                                    [{count}/{max}]
                                 </span>
                             </span>
 
@@ -242,6 +283,10 @@ export default function Deck({ deck, onHoverCard, onAddCard, onRemoveCard }) {
                                         )}
                                     </div>
                                 ))
+                            ) : isFull ? (
+                                <p className="deck-empty">
+                                    Section full (max {max})
+                                </p>
                             ) : (
                                 <p className="deck-empty">
                                     Drop a card here

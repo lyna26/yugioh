@@ -11,6 +11,8 @@ import org.springframework.http.converter.HttpMessageNotReadableException;
 import org.springframework.web.bind.MethodArgumentNotValidException;
 import org.springframework.web.bind.annotation.ExceptionHandler;
 import org.springframework.web.bind.annotation.RestControllerAdvice;
+import org.springframework.web.multipart.MaxUploadSizeExceededException;
+import org.springframework.web.multipart.support.MissingServletRequestPartException;
 
 import java.util.Map;
 
@@ -65,6 +67,20 @@ public class GlobalExceptionHandler {
             HttpMessageNotReadableException exception
     ) {
         return error(HttpStatus.BAD_REQUEST, "Malformed request body");
+    }
+
+    @ExceptionHandler(MaxUploadSizeExceededException.class)
+    public ResponseEntity<Map<String, String>> handleMaxUploadSize(
+            MaxUploadSizeExceededException exception
+    ) {
+        return error(HttpStatus.PAYLOAD_TOO_LARGE, "Image must be 5 MB or smaller");
+    }
+
+    @ExceptionHandler(MissingServletRequestPartException.class)
+    public ResponseEntity<Map<String, String>> handleMissingPart(
+            MissingServletRequestPartException exception
+    ) {
+        return error(HttpStatus.BAD_REQUEST, "Image file is required");
     }
 
     private ResponseEntity<Map<String, String>> error(

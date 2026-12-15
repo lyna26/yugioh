@@ -11,4 +11,5 @@ public interface AuthUseCase {
     AuthResult refresh(String rawRefreshToken);
     User register(String username, String email, String password, String confirmationPassword);
     void logout(String refreshToken);
+    User getUser(Long userId);
 }

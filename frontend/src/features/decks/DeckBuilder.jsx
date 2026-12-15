@@ -1,9 +1,9 @@
-import React, { useCallback, useEffect, useMemo, useState } from "react";
+import React, { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { useNavigate, useParams } from "react-router-dom";
 import CardPreview from "@/features/cards/CardPreview";
 import CardSearcher from "@/features/cards/CardSearcher";
 import Deck from "./Deck";
-import { addCardToDeck, getDeck, removeCardFromDeck } from "@/shared/api";
+import { addCardToDeck, getDeck, removeCardFromDeck, shuffleDeck, sortDeck, clearDeck, saveDeck } from "@/shared/api";
 import "./DeckBuilder.css";
 
 export default function DeckBuilder() {
@@ -14,6 +14,8 @@ export default function DeckBuilder() {
     const [selectedCard, setSelectedCard] = useState(null);
     const [error, setError] = useState(null);
     const [loading, setLoading] = useState(true);
+    const [saveState, setSaveState] = useState("idle");
+    const saveResetRef = useRef(null);
 
     const fetchDeck = useCallback(async () => {
         try {
@@ -31,6 +33,8 @@ export default function DeckBuilder() {
         fetchDeck();
     }, [fetchDeck]);
 
+    useEffect(() => () => clearTimeout(saveResetRef.current), []);
+
     const handleAddCardToDeck = async (deckId, cardId, section) => {
         try {
             setError(null);
@@ -46,6 +50,48 @@ export default function DeckBuilder() {
             setDeck(await removeCardFromDeck(deckId, cardId));
         } catch (err) {
             setError(err.message || "Error while removing the card");
+        }
+    };
+
+    const handleShuffleDeck = async (deckId) => {
+        try {
+            setError(null);
+            setDeck(await shuffleDeck(deckId));
+        } catch (err) {
+            setError(err.message || "Error while shuffling the deck");
+        }
+    };
+
+    const handleSortDeck = async (deckId) => {
+        try {
+            setError(null);
+            setDeck(await sortDeck(deckId));
+        } catch (err) {
+            setError(err.message || "Error while sorting the deck");
+        }
+    };
+
+    const handleClearDeck = async (deckId) => {
+        try {
+            setError(null);
+            setDeck(await clearDeck(deckId));
+        } catch (err) {
+            setError(err.message || "Error while clearing the deck");
+        }
+    };
+
+    const handleSaveDeck = async (deckId) => {
+        clearTimeout(saveResetRef.current);
+        setSaveState("saving");
+
+        try {
+            setError(null);
+            setDeck(await saveDeck(deckId));
+            setSaveState("saved");
+            saveResetRef.current = setTimeout(() => setSaveState("idle"), 2000);
+        } catch (err) {
+            setError(err.message || "Error while saving the deck");
+            setSaveState("idle");
         }
     };
 
@@ -104,6 +150,49 @@ export default function DeckBuilder() {
 
                     <div className="editor-title">
                         <h1 className="editor-title-name">{deck.name}</h1>
+                    </div>
+
+                    <div className="editor-topbar-actions">
+                        <button
+                            type="button"
+                            className="editor-action-btn"
+                            title="Shuffle all cards in the deck sections"
+                            onClick={() => handleShuffleDeck(deck.id)}
+                        >
+                            Shuffle
+                        </button>
+
+                        <button
+                            type="button"
+                            className="editor-action-btn"
+                            title="Sort the cards of each deck section by name"
+                            onClick={() => handleSortDeck(deck.id)}
+                        >
+                            Sort
+                        </button>
+
+                        <button
+                            type="button"
+                            className={`editor-action-btn editor-save-btn is-${saveState}`}
+                            title="Save the deck"
+                            onClick={() => handleSaveDeck(deck.id)}
+                            disabled={saveState === "saving"}
+                        >
+                            {saveState === "saving"
+                                ? "Saving…"
+                                : saveState === "saved"
+                                  ? "Saved"
+                                  : "Save"}
+                        </button>
+
+                        <button
+                            type="button"
+                            className="editor-action-btn"
+                            title="Empty all deck sections"
+                            onClick={() => handleClearDeck(deck.id)}
+                        >
+                            Clear
+                        </button>
                     </div>
                 </div>
             </header>

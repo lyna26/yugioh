@@ -88,6 +88,11 @@ export default function Login({ onSuccess }) {
             // Store authentication information
             localStorage.setItem("accessToken", data.accessToken);
             localStorage.setItem("role", data.user.role);
+            localStorage.setItem("username", data.user.username);
+            localStorage.setItem("email", data.user.email);
+            localStorage.setItem("avatarUrl", data.user.avatarUrl ?? "");
+            localStorage.setItem("playmateUrl", data.user.playmateUrl ?? "");
+            localStorage.setItem("sleevesUrl", data.user.sleevesUrl ?? "");
 
             // Notify parent component if callback exists
             onSuccess?.();

@@ -110,6 +110,7 @@ Open <http://localhost:5173>.
 | `POST /api/auth/login` | Sign in |
 | `POST /api/auth/register` | Create an account |
 | `POST /api/auth/logout` | Sign out |
+| `POST /api/profile/images/{type}` | Upload an avatar, playmate or sleeves image |
 | `GET /api/decks` | List the current user's decks |
 | `POST /api/decks` | Create a deck |
 | `GET /api/decks/{id}` | Get a deck |
@@ -117,6 +118,10 @@ Open <http://localhost:5173>.
 | `DELETE /api/decks/{id}` | Delete a deck |
 | `POST /api/deckbuilder/addCard` | Add a card to a deck section |
 | `POST /api/deckbuilder/removeCard` | Remove a card from a deck |
+| `POST /api/deckbuilder/shuffle` | Shuffle all cards in the deck sections |
+| `POST /api/deckbuilder/sort` | Sort the cards of each deck section by name |
+| `POST /api/deckbuilder/clear` | Empty all deck sections |
+| `POST /api/deckbuilder/save` | Save the deck |
 | `GET /api/cardSearcher?cardName=...` | Search cards by name |
 
 All routes except `/api/auth/**` require a bearer access token.
@@ -127,3 +132,5 @@ All routes except `/api/auth/**` require a bearer access token.
   configuration is needed when served by Spring Boot. For a separate frontend
   deployment, set `VITE_API_URL` at build time.
 - Database and JWT settings: `src/main/resources/application.yml`.
+- Profile image storage: files are saved under `yugioh.storage.profile-images-dir`
+  (`uploads/profile-images` by default) and served from `/uploads/profile-images/**`.

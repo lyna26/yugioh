@@ -103,6 +103,39 @@ public record Deck(
                 .orElseThrow(() -> new CardNotFoundInDeckException(card.id()));
     }
 
+    /**
+     * Returns a new deck with the cards of every section shuffled.
+     */
+    public Deck shuffle() {
+        List<DeckSection> shuffled = deckSections.stream()
+                .map(section -> section.shuffle())
+                .toList();
+
+        return new Deck(id, userId, name, shuffled);
+    }
+
+    /**
+     * Returns a new deck with the cards of every section sorted by name.
+     */
+    public Deck sortCards() {
+        List<DeckSection> sorted = deckSections.stream()
+                .map(section -> section.sortCards())
+                .toList();
+
+        return new Deck(id, userId, name, sorted);
+    }
+
+    /**
+     * Returns a new deck with every section emptied.
+     */
+    public Deck clear() {
+        List<DeckSection> cleared = deckSections.stream()
+                .map(section -> section.empty())
+                .toList();
+
+        return new Deck(id, userId, name, cleared);
+    }
+
     private Deck updateSection(
             DeckSectionType type,
             UnaryOperator<DeckSection> operation

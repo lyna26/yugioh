@@ -21,7 +21,7 @@ body {
 
     display: flex;
     flex-direction: column;
-    height: 100vh;
+    height: calc(100vh - var(--navbar-height, 0px));
     min-height: 0;
     background:
         radial-gradient(circle at 12% -10%, #16233a 0%, transparent 45%),
@@ -91,6 +91,90 @@ body {
     display: flex;
     flex-direction: column;
     min-width: 0;
+}
+
+.editor-topbar-actions {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    flex-wrap: wrap;
+}
+
+.editor-action-btn {
+    padding: 8px 12px;
+    border-radius: 8px;
+    border: 1px solid var(--border);
+    background: var(--panel);
+    color: var(--text);
+    font-size: 12px;
+    font-weight: 600;
+    letter-spacing: 0.04em;
+    text-transform: uppercase;
+    cursor: pointer;
+    transition: border-color 0.15s, background 0.15s, transform 0.15s;
+}
+
+.editor-action-btn:hover {
+    border-color: var(--accent);
+    background: var(--panel-hover);
+    transform: translateY(-1px);
+}
+
+/* --- Bouton Save animé --- */
+.editor-save-btn {
+    min-width: 92px;
+}
+
+.editor-save-btn.is-saving {
+    border-color: var(--accent);
+    color: var(--accent-soft);
+    cursor: progress;
+    animation: editor-save-pulse 0.9s ease-in-out infinite;
+}
+
+.editor-save-btn.is-saving:hover {
+    transform: none;
+}
+
+.editor-save-btn.is-saved {
+    border-color: var(--green);
+    background: rgba(61, 220, 151, 0.14);
+    color: var(--green);
+    animation: editor-save-pop 0.45s ease-out;
+}
+
+.editor-save-btn.is-saved:hover {
+    border-color: var(--green);
+    background: rgba(61, 220, 151, 0.2);
+    transform: none;
+}
+
+@keyframes editor-save-pulse {
+    0%,
+    100% {
+        opacity: 1;
+    }
+
+    50% {
+        opacity: 0.5;
+    }
+}
+
+@keyframes editor-save-pop {
+    0% {
+        transform: scale(1);
+        box-shadow: 0 0 0 0 rgba(61, 220, 151, 0.45);
+    }
+
+    45% {
+        transform: scale(1.08);
+        box-shadow: 0 0 0 7px rgba(61, 220, 151, 0);
+    }
+
+    100% {
+        transform: scale(1);
+        box-shadow: 0 0 0 0 rgba(61, 220, 151, 0);
+    }
 }
 
 .editor-title-name {
@@ -200,6 +284,10 @@ body {
     border-color: var(--amber);
     box-shadow: 0 0 0 2px rgba(255, 200, 87, 0.22) inset,
         0 8px 24px rgba(0, 0, 0, 0.35);
+}
+
+.deck-section.is-full {
+    opacity: 0.6;
 }
 
 .deck-section-header {
@@ -608,7 +696,7 @@ body {
 @media (max-width: 980px) {
     .deck-editor {
         height: auto;
-        min-height: 100vh;
+        min-height: calc(100vh - var(--navbar-height, 0px));
         overflow: visible;
     }
 

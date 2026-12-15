@@ -6,5 +6,8 @@ public record UserResponseDTO (
         Long id,
         String username,
         String email,
-        UserRole role
+        UserRole role,
+        String avatarUrl,
+        String playmateUrl,
+        String sleevesUrl
 ) {}

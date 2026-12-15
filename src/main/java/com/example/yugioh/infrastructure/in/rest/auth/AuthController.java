@@ -14,10 +14,12 @@ import jakarta.validation.Valid;
 import lombok.RequiredArgsConstructor;
 import org.springframework.http.ResponseCookie;
 import org.springframework.http.ResponseEntity;
+import org.springframework.security.core.Authentication;
 import org.springframework.web.bind.annotation.*;
 
 import static org.springframework.http.HttpHeaders.SET_COOKIE;
 import static org.springframework.http.HttpStatus.CREATED;
+import static org.springframework.http.HttpStatus.UNAUTHORIZED;
 
 @RequiredArgsConstructor
 @RestController()
@@ -47,6 +49,18 @@ public class AuthController {
         return ResponseEntity
                 .status(CREATED)
                 .body(response);
+    }
+
+    @GetMapping("/me")
+    public ResponseEntity<UserResponseDTO> me(final Authentication authentication) {
+        if (authentication == null
+                || !(authentication.getPrincipal() instanceof Long userId)) {
+            return ResponseEntity.status(UNAUTHORIZED).build();
+        }
+
+        final User user = authService.getUser(userId);
+
+        return ResponseEntity.ok(userApiMapper.toResponse(user));
     }
 
 

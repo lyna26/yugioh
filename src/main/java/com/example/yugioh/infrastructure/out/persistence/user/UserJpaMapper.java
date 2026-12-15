@@ -13,7 +13,10 @@ public class UserJpaMapper {
                 entity.getEmail(),
                 entity.getPassword(),
                 entity.getRole(),
-                entity.getProvider()
+                entity.getProvider(),
+                entity.getAvatarUrl(),
+                entity.getPlaymateUrl(),
+                entity.getSleevesUrl()
         );
     }
 }

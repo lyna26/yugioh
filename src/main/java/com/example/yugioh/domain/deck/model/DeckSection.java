@@ -89,5 +89,25 @@ public record DeckSection(
         return -1;
     }
 
+    /**
+     * Returns a new section with the same cards in random order.
+     */
+    public DeckSection shuffle() {
+        List<Card> shuffled = new ArrayList<>(cards);
+        Collections.shuffle(shuffled);
+        return new DeckSection(shuffled, type);
+    }
+
+    /**
+     * Returns a new section with the cards sorted by name.
+     */
+    public DeckSection sortCards() {
+        List<Card> sorted = new ArrayList<>(cards);
+        sorted.sort(
+                Comparator.comparing(Card::name, Comparator.nullsFirst(Comparator.naturalOrder()))
+        );
+        return new DeckSection(sorted, type);
+    }
+
     public DeckSection empty() { return new DeckSection(List.of(), type); }
 }
